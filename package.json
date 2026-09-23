@@ -1,0 +1,18 @@
+{
+  "name": "focusinpro",
+  "version": "1.0.0",
+  "description": "Focusin Production - India's Premier Cinema Media Production & Live Broadcasting House",
+  "scripts": {
+    "start": "python3 -m http.server 3000",
+    "deploy": "vercel --prod"
+  },
+  "keywords": [
+    "media-production",
+    "broadcasting",
+    "cinematography",
+    "photography",
+    "live-streaming"
+  ],
+  "author": "Focusin Production",
+  "license": "ISC"
+}

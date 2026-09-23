@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 102" width="100%" height="100%" fill="none">
+  <defs>
+    <!-- Ultra-Crisp Bright Chrome & Platinum Silver Facets (Maximum Contrast on Dark Backgrounds) -->
+    <linearGradient id="facet-top" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="60%" stop-color="#F1F5F9" />
+      <stop offset="100%" stop-color="#CBD5E1" />
+    </linearGradient>
+    <linearGradient id="facet-left" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E2E8F0" />
+      <stop offset="50%" stop-color="#CBD5E1" />
+      <stop offset="100%" stop-color="#94A3B8" />
+    </linearGradient>
+    <linearGradient id="facet-right" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="50%" stop-color="#E2E8F0" />
+      <stop offset="100%" stop-color="#CBD5E1" />
+    </linearGradient>
+    <linearGradient id="facet-center" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F8FAFC" />
+      <stop offset="100%" stop-color="#CBD5E1" />
+    </linearGradient>
+    <linearGradient id="facet-front" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#E2E8F0" />
+    </linearGradient>
+    <linearGradient id="red-play" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FF334B" />
+      <stop offset="50%" stop-color="#FF1744" />
+      <stop offset="100%" stop-color="#C60021" />
+    </linearGradient>
+    <linearGradient id="red-text" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FF1744" />
+      <stop offset="100%" stop-color="#FF5252" />
+    </linearGradient>
+    <filter id="glow-red-mark" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="3.5" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+    <filter id="shadow-logo" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3.5" flood-color="#000000" flood-opacity="0.9" />
+    </filter>
+  </defs>
+
+  <!-- Logo Mark: 3D High-Visibility Ribbon "F" with Radiant Crimson Play Triangle -->
+  <g transform="translate(6, 4) scale(0.96)" filter="url(#shadow-logo)">
+    <!-- Top folded segment -->
+    <path d="M 45 4 L 78 22 L 62 31 L 30 13 Z" fill="url(#facet-top)" stroke="#FFFFFF" stroke-width="1" stroke-opacity="0.85" />
+    <!-- Outer vertical spine -->
+    <path d="M 30 13 L 45 4 L 45 74 L 30 92 Z" fill="url(#facet-left)" stroke="#FFFFFF" stroke-width="1" stroke-opacity="0.75" />
+    <!-- Upper right wing -->
+    <path d="M 78 22 L 98 33 L 70 50 L 52 39 Z" fill="url(#facet-right)" stroke="#FFFFFF" stroke-width="1" stroke-opacity="0.85" />
+    <!-- Central folding plane -->
+    <path d="M 45 74 L 52 39 L 70 50 L 52 92 Z" fill="url(#facet-center)" stroke="#FFFFFF" stroke-width="1" stroke-opacity="0.75" />
+    <!-- Front bevel highlight -->
+    <path d="M 30 13 L 52 39 L 45 74 Z" fill="url(#facet-front)" opacity="0.95" />
+    
+    <!-- Iconic Red Play Button Triangle in the negative inner space -->
+    <polygon points="56,43 78,57 56,71" fill="url(#red-play)" filter="url(#glow-red-mark)" />
+  </g>
+
+  <!-- Typography: FOCUS in PRODUCTION (High-Visibility Crisp Layout) -->
+  <g transform="translate(112, 14)" filter="url(#shadow-logo)">
+    <!-- FOCUS in bold pure white -->
+    <text x="0" y="45" font-family="'Outfit', 'Plus Jakarta Sans', -apple-system, sans-serif" font-size="47" font-weight="900" letter-spacing="-1.2" fill="#FFFFFF">FOCUS</text>
+    <!-- in in radiant crimson red -->
+    <text x="175" y="45" font-family="'Outfit', 'Plus Jakarta Sans', -apple-system, sans-serif" font-size="47" font-weight="900" letter-spacing="-0.5" fill="url(#red-text)">in</text>
+    
+    <!-- PRODUCTION in pure bold white for maximum visibility -->
+    <text x="2" y="68" font-family="'Space Grotesk', monospace, sans-serif" font-size="14.5" font-weight="800" letter-spacing="6.8" fill="#FFFFFF">PRODUCTION</text>
+    
+    <!-- Tagline in bright platinum silver -->
+    <text x="2" y="84" font-family="'Space Grotesk', monospace, sans-serif" font-size="9" font-weight="700" letter-spacing="4.2" fill="#CBD5E1">CAPTURE  •  CREATE  •  BROADCAST</text>
+  </g>
+</svg>
