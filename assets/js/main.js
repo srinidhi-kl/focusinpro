@@ -132,12 +132,12 @@ document.addEventListener('DOMContentLoaded', () => {
   const thankYouRefCode = thankYouBackdrop.querySelector('#thankYouRefCode');
   const thankYouMsg = thankYouBackdrop.querySelector('#thankYouMsg');
 
-  function openThankYouModal(customMsg) {
+  function openThankYouModal(customMsg, refCode) {
     if (!thankYouBackdrop) return;
     if (customMsg && thankYouMsg) thankYouMsg.textContent = customMsg;
     if (thankYouRefCode) {
       const randNum = Math.floor(1000 + Math.random() * 9000);
-      thankYouRefCode.textContent = `#FP-2026-${randNum}`;
+      thankYouRefCode.textContent = refCode || `#FP-2026-${randNum}`;
     }
 
     thankYouBackdrop.classList.add('open');
@@ -196,13 +196,129 @@ document.addEventListener('DOMContentLoaded', () => {
 
   window.showThankYouModal = openThankYouModal;
 
-  // Intercept all forms across the website
+  // Lead email delivery endpoint (FormSubmit AJAX -> Keerthi@Focusinpro.com)
+  const LEAD_EMAIL = 'Keerthi@Focusinpro.com';
+  const LEAD_ENDPOINT = `https://formsubmit.co/ajax/${LEAD_EMAIL}`;
+
+  function clearFormError(form) {
+    const existing = form.querySelector('.form-status-error');
+    if (existing) existing.remove();
+  }
+
+  function showFormError(form, message, payload) {
+    clearFormError(form);
+    const box = document.createElement('div');
+    box.className = 'form-status-error';
+    box.setAttribute('role', 'alert');
+
+    const text = document.createElement('p');
+    text.textContent = message;
+    box.appendChild(text);
+
+    const subject = encodeURIComponent(payload._subject || 'New Production Lead — Focusin Production');
+    const bodyLines = [
+      `Reference ID: ${payload.reference_id || ''}`,
+      `Name: ${payload.name || ''}`,
+      `Company: ${payload.company || ''}`,
+      `Email: ${payload.email || ''}`,
+      `Phone: ${payload.phone || ''}`,
+      `Service: ${payload.service || ''}`,
+      `Details: ${payload.details || ''}`
+    ];
+    const mailLink = document.createElement('a');
+    mailLink.href = `mailto:${LEAD_EMAIL}?subject=${subject}&body=${encodeURIComponent(bodyLines.join('\n'))}`;
+    mailLink.textContent = `Send directly to ${LEAD_EMAIL} →`;
+    box.appendChild(mailLink);
+
+    form.appendChild(box);
+  }
+
+  async function submitLeadForm(form, options) {
+    clearFormError(form);
+    const formData = new FormData(form);
+
+    // Honeypot check: ignore automated spam bots silently
+    if (String(formData.get('_honey') || '').trim() !== '') {
+      form.reset();
+      return;
+    }
+
+    const submitBtn = form.querySelector('button[type="submit"]');
+    const originalBtnText = submitBtn ? submitBtn.textContent : '';
+    const refCode = `#FP-2026-${Math.floor(1000 + Math.random() * 9000)}`;
+
+    const serviceSelect = form.querySelector('select[name="service"]');
+    const serviceLabel = serviceSelect && serviceSelect.selectedOptions && serviceSelect.selectedOptions[0]
+      ? serviceSelect.selectedOptions[0].textContent.trim()
+      : String(formData.get('service') || '');
+
+    const nameVal = String(formData.get('name') || '').trim();
+    const emailVal = String(formData.get('email') || '').trim();
+    const subjectBase = options.sourceLabel === 'Popup Quote Form' ? 'New Quote Request' : 'New Production Lead';
+    const payload = {
+      name: nameVal,
+      company: String(formData.get('company') || '').trim(),
+      email: emailVal,
+      phone: String(formData.get('phone') || '').trim(),
+      service: serviceLabel,
+      details: String(formData.get('details') || '').trim(),
+      reference_id: refCode,
+      source_form: options.sourceLabel,
+      page_url: window.location.href,
+      _subject: `${subjectBase} ${refCode}${nameVal ? ` — ${nameVal}` : ''}`,
+      _template: 'table',
+      _captcha: 'false',
+      _honey: ''
+    };
+    if (emailVal) payload._replyto = emailVal;
+
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Sending Inquiry...';
+    }
+
+    try {
+      const response = await fetch(LEAD_ENDPOINT, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify(payload)
+      });
+
+      const data = await response.json().catch(() => ({}));
+      const isSuccess = response.ok && data.success !== false && data.success !== 'false';
+      if (!isSuccess) {
+        const serverMsg = data && data.message ? ` (${data.message})` : '';
+        throw new Error(`Could not deliver your inquiry automatically${serverMsg}. Please email us directly below.`);
+      }
+
+      if (options.closeModal) closeQuoteModal();
+      openThankYouModal(options.successMessage, refCode);
+      form.reset();
+    } catch (err) {
+      const errMsg = err && err.message && err.message.startsWith('Could not deliver')
+        ? err.message
+        : 'Unable to send your inquiry right now. Please check your connection or email us directly below.';
+      showFormError(form, errMsg, payload);
+    } finally {
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = originalBtnText;
+      }
+    }
+  }
+
+  // Intercept lead forms across the website and forward to Keerthi@Focusinpro.com
   if (quotePopupForm) {
     quotePopupForm.addEventListener('submit', (e) => {
       e.preventDefault();
-      closeQuoteModal();
-      openThankYouModal('Your quote request has been received. Our technical director will respond within 2 hours with an engineered proposal.');
-      quotePopupForm.reset();
+      submitLeadForm(quotePopupForm, {
+        sourceLabel: 'Popup Quote Form',
+        closeModal: true,
+        successMessage: 'Your quote request has been delivered to our production desk. Our technical director will respond within 2 hours with an engineered proposal.'
+      });
     });
   }
 
@@ -210,8 +326,11 @@ document.addEventListener('DOMContentLoaded', () => {
   if (contactPageForm) {
     contactPageForm.addEventListener('submit', (e) => {
       e.preventDefault();
-      openThankYouModal('Your production inquiry has been received. Our dispatch team will review your shoot dates and equipment specs and contact you within 2 hours.');
-      contactPageForm.reset();
+      submitLeadForm(contactPageForm, {
+        sourceLabel: 'Contact Page Form',
+        closeModal: false,
+        successMessage: 'Your production inquiry has been delivered to our production desk. Our dispatch team will review your shoot dates and equipment specs and contact you within 2 hours.'
+      });
     });
   }
 
@@ -220,9 +339,11 @@ document.addEventListener('DOMContentLoaded', () => {
     if (f !== quotePopupForm && f !== contactPageForm) {
       f.addEventListener('submit', (e) => {
         e.preventDefault();
-        closeQuoteModal();
-        openThankYouModal();
-        f.reset();
+        submitLeadForm(f, {
+          sourceLabel: 'Website Inquiry Form',
+          closeModal: true,
+          successMessage: 'Your inquiry has been delivered to our production desk. Our team will respond within 2 hours.'
+        });
       });
     }
   });
