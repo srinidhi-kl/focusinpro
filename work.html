@@ -468,11 +468,9 @@
         Complete this brief form and our technical director will respond within 2 hours.
       </p>
 
-      <form id="popupQuoteForm" action="https://formsubmit.co/Keerthi@Focusinpro.com" method="POST">
+      <form id="popupQuoteForm" action="send-lead.php" method="POST">
         <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
-        <input type="hidden" name="_template" value="table">
-        <input type="hidden" name="_captcha" value="false">
-        <input type="hidden" name="_subject" value="New Quote Request — Focusin Production">
+        <input type="hidden" name="source_form" value="Popup Quote Form">
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
           <div><label>Your Name *</label><input type="text" name="name" required placeholder="Full Name"></div>
           <div><label>Company / Brand</label><input type="text" name="company" placeholder="Brand / Organization"></div>
@@ -541,7 +539,7 @@
 
   <script src="assets/js/gsap.min.js"></script>
   <script src="assets/js/ScrollTrigger.min.js"></script>
-  <script src="assets/js/main.js?v=2"></script>
+  <script src="assets/js/main.js?v=3"></script>
   <script src="assets/js/animations.js"></script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {

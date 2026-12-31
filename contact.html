@@ -228,11 +228,9 @@
               Submit your project requirements. Our technical director reviews specs and delivers a confirmed proposal within 2 hours.
             </p>
 
-            <form id="contactPageForm" action="https://formsubmit.co/Keerthi@Focusinpro.com" method="POST">
+            <form id="contactPageForm" action="send-lead.php" method="POST">
               <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
-              <input type="hidden" name="_template" value="table">
-              <input type="hidden" name="_captcha" value="false">
-              <input type="hidden" name="_subject" value="New Production Lead — Focusin Production">
+              <input type="hidden" name="source_form" value="Contact Page Form">
               <div class="contact-form-row">
                 <div class="contact-field-group">
                   <label class="contact-field-label">Your Name *</label>
@@ -400,11 +398,9 @@
         Complete this brief form and our technical director will respond within 2 hours with an engineered proposal.
       </p>
 
-      <form id="popupQuoteForm" action="https://formsubmit.co/Keerthi@Focusinpro.com" method="POST">
+      <form id="popupQuoteForm" action="send-lead.php" method="POST">
         <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
-        <input type="hidden" name="_template" value="table">
-        <input type="hidden" name="_captcha" value="false">
-        <input type="hidden" name="_subject" value="New Quote Request — Focusin Production">
+        <input type="hidden" name="source_form" value="Popup Quote Form">
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
           <div>
             <label>Your Name *</label>
@@ -487,7 +483,7 @@
 
   <script src="assets/js/gsap.min.js"></script>
   <script src="assets/js/ScrollTrigger.min.js"></script>
-  <script src="assets/js/main.js?v=2"></script>
+  <script src="assets/js/main.js?v=3"></script>
   <script src="assets/js/animations.js"></script>
 
 </body>

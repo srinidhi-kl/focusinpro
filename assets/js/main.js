@@ -196,9 +196,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   window.showThankYouModal = openThankYouModal;
 
-  // Lead email delivery endpoint (FormSubmit AJAX -> Keerthi@Focusinpro.com)
+  // Lead email delivery endpoint (same-origin Hostinger PHP handler -> Keerthi@Focusinpro.com)
   const LEAD_EMAIL = 'Keerthi@Focusinpro.com';
-  const LEAD_ENDPOINT = `https://formsubmit.co/ajax/${LEAD_EMAIL}`;
+  const LEAD_ENDPOINT = 'send-lead.php';
 
   function clearFormError(form) {
     const existing = form.querySelector('.form-status-error');
@@ -215,7 +215,8 @@ document.addEventListener('DOMContentLoaded', () => {
     text.textContent = message;
     box.appendChild(text);
 
-    const subject = encodeURIComponent(payload._subject || 'New Production Lead — Focusin Production');
+    const fallbackSubject = `${payload.source_form === 'Popup Quote Form' ? 'New Quote Request' : 'New Production Lead'}${payload.reference_id ? ` ${payload.reference_id}` : ''}${payload.name ? ` — ${payload.name}` : ''}`;
+    const subject = encodeURIComponent(fallbackSubject);
     const bodyLines = [
       `Reference ID: ${payload.reference_id || ''}`,
       `Name: ${payload.name || ''}`,
@@ -254,7 +255,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const nameVal = String(formData.get('name') || '').trim();
     const emailVal = String(formData.get('email') || '').trim();
-    const subjectBase = options.sourceLabel === 'Popup Quote Form' ? 'New Quote Request' : 'New Production Lead';
     const payload = {
       name: nameVal,
       company: String(formData.get('company') || '').trim(),
@@ -265,12 +265,8 @@ document.addEventListener('DOMContentLoaded', () => {
       reference_id: refCode,
       source_form: options.sourceLabel,
       page_url: window.location.href,
-      _subject: `${subjectBase} ${refCode}${nameVal ? ` — ${nameVal}` : ''}`,
-      _template: 'table',
-      _captcha: 'false',
       _honey: ''
     };
-    if (emailVal) payload._replyto = emailVal;
 
     if (submitBtn) {
       submitBtn.disabled = true;
@@ -287,15 +283,15 @@ document.addEventListener('DOMContentLoaded', () => {
         body: JSON.stringify(payload)
       });
 
-      const data = await response.json().catch(() => ({}));
-      const isSuccess = response.ok && data.success !== false && data.success !== 'false';
+      const data = await response.json().catch(() => null);
+      const isSuccess = response.ok && data !== null && data.success === true;
       if (!isSuccess) {
         const serverMsg = data && data.message ? ` (${data.message})` : '';
         throw new Error(`Could not deliver your inquiry automatically${serverMsg}. Please email us directly below.`);
       }
 
       if (options.closeModal) closeQuoteModal();
-      openThankYouModal(options.successMessage, refCode);
+      openThankYouModal(options.successMessage, data.reference_id || refCode);
       form.reset();
     } catch (err) {
       const errMsg = err && err.message && err.message.startsWith('Could not deliver')
