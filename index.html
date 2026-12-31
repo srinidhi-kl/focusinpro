@@ -113,12 +113,33 @@
   <!-- Subtle Film Grain Overlay -->
   <div class="film-grain"></div>
 
-  <!-- Broadcast Cinema Entry Preloader (Home Page Only: Horizontal Video -> FiP Logo -> Home) -->
+  <!-- Broadcast Cinema Entry Preloader (Home Page Only: FiP Logo -> Horizontal Video -> Home) -->
   <div class="site-entry-loader home-video-preloader" id="siteEntryLoader" data-has-intro-video="true">
     <div class="loader-backdrop"></div>
 
-    <!-- Stage 1: Horizontal Cinema Intro Video (Home Page Only) -->
-    <div class="intro-video-stage" id="introVideoStage">
+    <!-- Stage 1: FiP Logo Preloader -->
+    <div class="loader-content" id="loaderLogoStage">
+      <div class="loader-lens-aperture">
+        <div class="lens-ring ring-outer"></div>
+        <div class="lens-ring ring-inner"></div>
+        <div class="lens-center-dot"></div>
+      </div>
+      <img src="assets/images/logo.svg?v=2" alt="Focusin Production (FiP) Logo" class="loader-brand-logo">
+      <div class="loader-subtitle">
+        <span class="loader-tally-dot"></span>
+        <span>BROADCAST ENGINE INITIALIZING // 2026</span>
+      </div>
+      <div class="loader-track-bar">
+        <div class="loader-fill-bar" id="loaderFillBar"></div>
+      </div>
+      <div class="loader-readout-row">
+        <span class="loader-readout-spec">SIGNAL // 8K RAW • 60FPS</span>
+        <span class="loader-readout-pct" id="loaderReadoutPct">00%</span>
+      </div>
+    </div>
+
+    <!-- Stage 2: Horizontal Cinema Intro Video (Home Page Only) -->
+    <div class="intro-video-stage is-hidden" id="introVideoStage">
       <div class="intro-video-frame">
         <video
           id="introPreloaderVideo"
@@ -144,27 +165,6 @@
         </div>
       </div>
       <button type="button" class="intro-skip-btn" id="introSkipBtn" aria-label="Skip intro video">Skip Intro →</button>
-    </div>
-
-    <!-- Stage 2: FiP Logo Reveal -->
-    <div class="loader-content loader-stage-hidden" id="loaderLogoStage">
-      <div class="loader-lens-aperture">
-        <div class="lens-ring ring-outer"></div>
-        <div class="lens-ring ring-inner"></div>
-        <div class="lens-center-dot"></div>
-      </div>
-      <img src="assets/images/logo.svg?v=2" alt="Focusin Production (FiP) Logo" class="loader-brand-logo">
-      <div class="loader-subtitle">
-        <span class="loader-tally-dot"></span>
-        <span>BROADCAST ENGINE INITIALIZING // 2026</span>
-      </div>
-      <div class="loader-track-bar">
-        <div class="loader-fill-bar" id="loaderFillBar"></div>
-      </div>
-      <div class="loader-readout-row">
-        <span class="loader-readout-spec">SIGNAL // 8K RAW • 60FPS</span>
-        <span class="loader-readout-pct" id="loaderReadoutPct">00%</span>
-      </div>
     </div>
   </div>
 
@@ -1199,6 +1199,6 @@
   <script src="assets/js/gsap.min.js"></script>
   <script src="assets/js/ScrollTrigger.min.js"></script>
   <script src="assets/js/main.js?v=5"></script>
-  <script src="assets/js/animations.js?v=3"></script>
+  <script src="assets/js/animations.js?v=4"></script>
 </body>
 </html>

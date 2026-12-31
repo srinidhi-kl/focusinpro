@@ -212,7 +212,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // =========================================================================
   // 5. BROADCAST ENTRY LOADING ANIMATION
-  //    Home Page (data-has-intro-video="true"): Horizontal Video -> FiP Logo -> Home
+  //    Home Page (data-has-intro-video="true"): FiP Logo -> Horizontal Video -> Home
   //    All Other Pages: Quick FiP Logo Preloader Only
   // =========================================================================
   const siteEntryLoader = document.querySelector('#siteEntryLoader');
@@ -228,149 +228,162 @@ document.addEventListener('DOMContentLoaded', () => {
     const introVideo = document.querySelector('#introPreloaderVideo');
     const introFrame = document.querySelector('.intro-video-frame');
     const introSkipBtn = document.querySelector('#introSkipBtn');
+    const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     let loaderFinished = false;
+    let videoStageStarted = false;
+    let fallbackTimer = null;
+    let maxVideoTimer = null;
+    let startCheckTimer = null;
+
     function finishPreloader() {
       if (loaderFinished) return;
       loaderFinished = true;
+      if (fallbackTimer) clearTimeout(fallbackTimer);
+      if (maxVideoTimer) clearTimeout(maxVideoTimer);
+      if (startCheckTimer) clearTimeout(startCheckTimer);
+      if (introVideo) {
+        try { introVideo.pause(); } catch (e) {}
+      }
       if (siteEntryLoader.parentNode) siteEntryLoader.parentNode.removeChild(siteEntryLoader);
       document.body.style.overflow = '';
       initHeroEntrance();
       ScrollTrigger.refresh();
     }
 
-    let logoStageStarted = false;
-    function startLogoStage() {
-      if (logoStageStarted || loaderFinished) return;
-      logoStageStarted = true;
-
+    function exitLoaderCurtain() {
+      if (loaderFinished) return;
+      if (fallbackTimer) clearTimeout(fallbackTimer);
+      if (maxVideoTimer) clearTimeout(maxVideoTimer);
+      if (startCheckTimer) clearTimeout(startCheckTimer);
       if (introVideo) {
         try { introVideo.pause(); } catch (e) {}
       }
-      if (introStage) {
-        introStage.classList.add('is-hidden');
-        setTimeout(() => {
-          if (introStage.parentNode) introStage.parentNode.removeChild(introStage);
-        }, 600);
-      }
+
+      const exitTl = gsap.timeline({ onComplete: finishPreloader });
+      exitTl.to(siteEntryLoader, {
+        yPercent: -100,
+        duration: 0.65,
+        ease: 'power4.inOut'
+      });
+    }
+
+    function startVideoStage() {
+      if (videoStageStarted || loaderFinished) return;
+      videoStageStarted = true;
 
       if (loaderContent) {
-        loaderContent.classList.remove('loader-stage-hidden');
-        gsap.fromTo(loaderContent,
-          { opacity: 0, scale: 0.94, y: 12 },
-          { opacity: 1, scale: 1, y: 0, duration: 0.45, ease: 'power2.out' }
-        );
+        gsap.to(loaderContent, {
+          scale: 0.95,
+          opacity: 0,
+          y: -12,
+          duration: 0.3,
+          ease: 'power2.in',
+          onComplete: () => {
+            loaderContent.classList.add('loader-stage-hidden');
+          }
+        });
       }
 
-      const logoDuration = hasIntroVideo ? 1.35 : 0.85;
-      const loadCounter = { val: 0 };
-      gsap.to(loadCounter, {
-        val: 100,
-        duration: logoDuration,
-        ease: 'power2.inOut',
-        onUpdate: () => {
-          const p = Math.floor(loadCounter.val);
-          if (loaderFillBar) loaderFillBar.style.transform = `scaleX(${p / 100})`;
-          if (loaderReadoutPct) loaderReadoutPct.textContent = `${p < 10 ? '0' + p : p}%`;
-        },
-        onComplete: () => {
+      introStage.classList.remove('is-hidden');
+
+      let fallbackTriggered = false;
+      let videoPlaying = false;
+
+      function triggerFallbackReel() {
+        if (fallbackTriggered || loaderFinished || videoPlaying) return;
+        fallbackTriggered = true;
+        if (maxVideoTimer) clearTimeout(maxVideoTimer);
+        if (introFrame) introFrame.classList.add('use-fallback');
+        // Play animated horizontal cinema reel for ~2.6s, then open Home Page
+        fallbackTimer = setTimeout(exitLoaderCurtain, 2600);
+      }
+
+      if (introSkipBtn) {
+        introSkipBtn.addEventListener('click', exitLoaderCurtain, { once: true });
+      }
+
+      // Open Home Page once the horizontal intro video finishes playing
+      introVideo.addEventListener('ended', exitLoaderCurtain, { once: true });
+
+      // Handle missing/unplayable video cleanly (source error fires on <source>, video error on <video>)
+      introVideo.addEventListener('error', triggerFallbackReel, { once: true });
+      introVideo.querySelectorAll('source').forEach((src) => {
+        src.addEventListener('error', triggerFallbackReel, { once: true });
+      });
+
+      introVideo.addEventListener('playing', () => {
+        videoPlaying = true;
+        if (startCheckTimer) clearTimeout(startCheckTimer);
+        if (fallbackTriggered) {
+          if (fallbackTimer) clearTimeout(fallbackTimer);
+          if (introFrame) introFrame.classList.remove('use-fallback');
+        }
+        // Cap intro video at 8s max so homepage always opens promptly
+        maxVideoTimer = setTimeout(exitLoaderCurtain, 8000);
+      }, { once: true });
+
+      // If <source> already failed before Stage 2 (networkState 3 = NETWORK_NO_SOURCE), switch immediately
+      if (introVideo.error || introVideo.networkState === 3) {
+        triggerFallbackReel();
+        return;
+      }
+
+      // If real video hasn't started playing within 650ms, start smooth horizontal reel fallback
+      startCheckTimer = setTimeout(() => {
+        if (!loaderFinished && !videoPlaying && introVideo.readyState < 2) {
+          triggerFallbackReel();
+        }
+      }, 650);
+
+      // Auto-play muted inline video
+      try {
+        const playPromise = introVideo.play();
+        if (playPromise && typeof playPromise.catch === 'function') {
+          playPromise.catch(triggerFallbackReel);
+        }
+      } catch (e) {
+        triggerFallbackReel();
+      }
+    }
+
+    // Stage 1: Always show FiP Logo Preloader first
+    const logoDuration = hasIntroVideo ? 1.1 : 0.85;
+    const loadCounter = { val: 0 };
+    gsap.to(loadCounter, {
+      val: 100,
+      duration: logoDuration,
+      ease: 'power2.inOut',
+      onUpdate: () => {
+        const p = Math.floor(loadCounter.val);
+        if (loaderFillBar) loaderFillBar.style.transform = `scaleX(${p / 100})`;
+        if (loaderReadoutPct) loaderReadoutPct.textContent = `${p < 10 ? '0' + p : p}%`;
+      },
+      onComplete: () => {
+        if (hasIntroVideo && introStage && introVideo && !prefersReducedMotion) {
+          startVideoStage();
+        } else {
           const exitTl = gsap.timeline({ onComplete: finishPreloader });
-          exitTl.to(loaderContent, {
-            scale: 0.95,
-            opacity: 0,
-            y: -15,
-            duration: 0.3,
-            ease: 'power2.in'
-          })
-          .to(siteEntryLoader, {
+          if (loaderContent) {
+            exitTl.to(loaderContent, {
+              scale: 0.95,
+              opacity: 0,
+              y: -15,
+              duration: 0.3,
+              ease: 'power2.in'
+            });
+          }
+          exitTl.to(siteEntryLoader, {
             yPercent: -100,
             duration: 0.65,
             ease: 'power4.inOut'
           }, '-=0.1');
         }
-      });
-    }
-
-    if (hasIntroVideo && introStage && introVideo) {
-      const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (prefersReducedMotion) {
-        startLogoStage();
-      } else {
-        let fallbackTriggered = false;
-        let videoPlaying = false;
-        let maxVideoTimer = null;
-        let fallbackTimer = null;
-        let startCheckTimer = null;
-
-        function triggerFallbackReel() {
-          if (fallbackTriggered || logoStageStarted || videoPlaying) return;
-          fallbackTriggered = true;
-          if (maxVideoTimer) clearTimeout(maxVideoTimer);
-          if (introFrame) introFrame.classList.add('use-fallback');
-          // Play animated horizontal cinema reel for ~2.6s, then reveal FiP logo
-          fallbackTimer = setTimeout(startLogoStage, 2600);
-        }
-
-        if (introSkipBtn) {
-          introSkipBtn.addEventListener('click', () => {
-            if (fallbackTimer) clearTimeout(fallbackTimer);
-            if (maxVideoTimer) clearTimeout(maxVideoTimer);
-            startLogoStage();
-          });
-        }
-
-        // Advance cleanly to the FiP logo stage once the horizontal intro video ends
-        introVideo.addEventListener('ended', startLogoStage, { once: true });
-
-        // Handle missing/unplayable video cleanly (source error fires on <source>, video error on <video>)
-        introVideo.addEventListener('error', triggerFallbackReel, { once: true });
-        introVideo.querySelectorAll('source').forEach((src) => {
-          src.addEventListener('error', triggerFallbackReel, { once: true });
-        });
-
-        introVideo.addEventListener('playing', () => {
-          videoPlaying = true;
-          clearTimeout(startCheckTimer);
-          if (fallbackTriggered) {
-            if (fallbackTimer) clearTimeout(fallbackTimer);
-            if (introFrame) introFrame.classList.remove('use-fallback');
-          }
-          // Cap intro video at 8s max so homepage always opens promptly
-          maxVideoTimer = setTimeout(startLogoStage, 8000);
-        }, { once: true });
-
-        // If <source> already failed before DOMContentLoaded (networkState 3 = NETWORK_NO_SOURCE), switch immediately
-        if (introVideo.error || introVideo.networkState === 3) {
-          triggerFallbackReel();
-        }
-
-        // If real video hasn't started playing within 650ms, start smooth horizontal reel fallback immediately
-        startCheckTimer = setTimeout(() => {
-          if (!logoStageStarted && !videoPlaying && introVideo.readyState < 2) {
-            triggerFallbackReel();
-          }
-        }, 650);
-
-        // Explicitly attempt muted inline playback when a video file exists
-        if (!fallbackTriggered) {
-          try {
-            const playPromise = introVideo.play();
-            if (playPromise && typeof playPromise.catch === 'function') {
-              playPromise.catch(triggerFallbackReel);
-            }
-          } catch (e) {
-            triggerFallbackReel();
-          }
-        }
       }
+    });
 
-      // Final safety fallback timeout for home page (guarantees homepage always opens)
-      setTimeout(finishPreloader, 12000);
-    } else {
-      startLogoStage();
-      // Fallback safety timeout for subpages (1.4s)
-      setTimeout(finishPreloader, 1400);
-    }
+    // Safety fallback timeout (guarantees page always opens)
+    setTimeout(finishPreloader, hasIntroVideo ? 12000 : 1400);
   } else {
     initHeroEntrance();
   }
