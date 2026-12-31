@@ -10,8 +10,8 @@
  */
 
 return [
-    // Change to 'Keerthi@Focusinpro.com' once testing is complete
-    'recipient_email' => 'mr.nidhikl@gmail.com',
+    // Recipient inbox for website leads and quote requests
+    'recipient_email' => 'keerthi@Focusinpro.com',
 
     // Must match the authenticated SMTP account for best Gmail/DMARC deliverability
     'from_email'      => 'Keerthi@Focusinpro.com',

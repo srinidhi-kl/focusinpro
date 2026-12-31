@@ -5,14 +5,13 @@
  *   1. Authenticated SMTP via untracked smtp-config.php or environment variables (recommended for Gmail/Google Workspace)
  *   2. Hostinger PHP mail() fallback with RFC-compliant multipart/alternative headers
  *
- * Temporary testing recipient: mr.nidhikl@gmail.com
- * Switch back to Keerthi@Focusinpro.com once testing is complete.
+ * Recipient: keerthi@Focusinpro.com
  */
 
 declare(strict_types=1);
 
 $CONFIG = [
-    'recipient_email' => 'mr.nidhikl@gmail.com',
+    'recipient_email' => 'keerthi@Focusinpro.com',
     'from_email'      => 'no-reply@focusinpro.com',
     'from_name'       => 'Focusin Production Website',
     'smtp_host'       => (string) (getenv('FOCUSIN_SMTP_HOST') ?: ''),
