@@ -16,9 +16,12 @@
 document.addEventListener('DOMContentLoaded', () => {
   'use strict';
 
-  // Verify GSAP & ScrollTrigger availability
+  // Verify GSAP & ScrollTrigger availability (never trap user behind preloader if missing)
   if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') {
     console.warn('[Focusin GSAP] Libraries not detected.');
+    const stuckLoader = document.querySelector('#siteEntryLoader');
+    if (stuckLoader && stuckLoader.parentNode) stuckLoader.parentNode.removeChild(stuckLoader);
+    document.body.style.overflow = '';
     return;
   }
 
@@ -294,19 +297,26 @@ document.addEventListener('DOMContentLoaded', () => {
         startLogoStage();
       } else {
         let fallbackTriggered = false;
+        let videoPlaying = false;
         let maxVideoTimer = null;
+        let fallbackTimer = null;
+        let startCheckTimer = null;
 
         function triggerFallbackReel() {
-          if (fallbackTriggered || logoStageStarted) return;
+          if (fallbackTriggered || logoStageStarted || videoPlaying) return;
           fallbackTriggered = true;
           if (maxVideoTimer) clearTimeout(maxVideoTimer);
           if (introFrame) introFrame.classList.add('use-fallback');
-          // Show animated horizontal cinema reel briefly, then transition to FiP logo
-          setTimeout(startLogoStage, 2650);
+          // Play animated horizontal cinema reel for ~2.6s, then reveal FiP logo
+          fallbackTimer = setTimeout(startLogoStage, 2600);
         }
 
         if (introSkipBtn) {
-          introSkipBtn.addEventListener('click', startLogoStage);
+          introSkipBtn.addEventListener('click', () => {
+            if (fallbackTimer) clearTimeout(fallbackTimer);
+            if (maxVideoTimer) clearTimeout(maxVideoTimer);
+            startLogoStage();
+          });
         }
 
         // Advance cleanly to the FiP logo stage once the horizontal intro video ends
@@ -318,28 +328,43 @@ document.addEventListener('DOMContentLoaded', () => {
           src.addEventListener('error', triggerFallbackReel, { once: true });
         });
 
-        // If video hasn't started playing shortly after load, switch smoothly to fallback reel
-        const startCheckTimer = setTimeout(() => {
-          if (!logoStageStarted && introVideo.readyState < 2 && introVideo.paused) {
-            triggerFallbackReel();
-          }
-        }, 1200);
-
         introVideo.addEventListener('playing', () => {
+          videoPlaying = true;
           clearTimeout(startCheckTimer);
+          if (fallbackTriggered) {
+            if (fallbackTimer) clearTimeout(fallbackTimer);
+            if (introFrame) introFrame.classList.remove('use-fallback');
+          }
           // Cap intro video at 8s max so homepage always opens promptly
           maxVideoTimer = setTimeout(startLogoStage, 8000);
         }, { once: true });
 
-        const playPromise = introVideo.play();
-        if (playPromise && typeof playPromise.catch === 'function') {
-          playPromise.catch(() => {
+        // If <source> already failed before DOMContentLoaded (networkState 3 = NETWORK_NO_SOURCE), switch immediately
+        if (introVideo.error || introVideo.networkState === 3) {
+          triggerFallbackReel();
+        }
+
+        // If real video hasn't started playing within 650ms, start smooth horizontal reel fallback immediately
+        startCheckTimer = setTimeout(() => {
+          if (!logoStageStarted && !videoPlaying && introVideo.readyState < 2) {
             triggerFallbackReel();
-          });
+          }
+        }, 650);
+
+        // Explicitly attempt muted inline playback when a video file exists
+        if (!fallbackTriggered) {
+          try {
+            const playPromise = introVideo.play();
+            if (playPromise && typeof playPromise.catch === 'function') {
+              playPromise.catch(triggerFallbackReel);
+            }
+          } catch (e) {
+            triggerFallbackReel();
+          }
         }
       }
 
-      // Final safety fallback timeout for home page (video + logo + exit)
+      // Final safety fallback timeout for home page (guarantees homepage always opens)
       setTimeout(finishPreloader, 12000);
     } else {
       startLogoStage();
