@@ -105,7 +105,7 @@
   }
   </script>
   
-  <link rel="stylesheet" href="assets/css/style.css?v=4">
+  <link rel="stylesheet" href="assets/css/style.css?v=5">
   <link rel="stylesheet" href="assets/css/animations.css">
 </head>
 <body>
@@ -113,10 +113,42 @@
   <!-- Subtle Film Grain Overlay -->
   <div class="film-grain"></div>
 
-  <!-- Broadcast Cinema Entry Preloader -->
-  <div class="site-entry-loader" id="siteEntryLoader">
+  <!-- Broadcast Cinema Entry Preloader (Home Page Only: Horizontal Video -> FiP Logo -> Home) -->
+  <div class="site-entry-loader home-video-preloader" id="siteEntryLoader" data-has-intro-video="true">
     <div class="loader-backdrop"></div>
-    <div class="loader-content">
+
+    <!-- Stage 1: Horizontal Cinema Intro Video (Home Page Only) -->
+    <div class="intro-video-stage" id="introVideoStage">
+      <div class="intro-video-frame">
+        <video
+          id="introPreloaderVideo"
+          class="intro-preloader-video"
+          autoplay
+          muted
+          playsinline
+          preload="auto"
+          poster="assets/images/hero_cinema_reel.jpg"
+        >
+          <source src="assets/videos/intro.mp4" type="video/mp4">
+        </video>
+        <!-- Fallback horizontal cinema reel animation when assets/videos/intro.mp4 is not yet uploaded -->
+        <div class="intro-reel-fallback" id="introReelFallback" aria-hidden="true">
+          <img src="assets/images/hero_cinema_reel.jpg" alt="" class="intro-reel-img">
+          <div class="intro-reel-vignette"></div>
+          <div class="intro-reel-hud">
+            <span class="intro-hud-live"><span class="rec-dot animate-rec-pulse"></span> LIVE BROADCAST REEL</span>
+            <span class="intro-hud-spec">16:9 • 8K RAW • 60FPS</span>
+          </div>
+          <div class="intro-reel-progress">
+            <div class="intro-reel-progress-fill" id="introReelProgressFill"></div>
+          </div>
+        </div>
+      </div>
+      <button type="button" class="intro-skip-btn" id="introSkipBtn" aria-label="Skip intro video">Skip Intro →</button>
+    </div>
+
+    <!-- Stage 2: FiP Logo Reveal -->
+    <div class="loader-content loader-stage-hidden" id="loaderLogoStage">
       <div class="loader-lens-aperture">
         <div class="lens-ring ring-outer"></div>
         <div class="lens-ring ring-inner"></div>
@@ -349,16 +381,22 @@
 
         <div class="clients-marquee-shell">
           <div class="clients-marquee-track">
-            <!-- Primary Logo Set -->
+            <!-- Primary Logo Set (15 Clients) -->
             <div class="clients-marquee-group">
               <div class="client-logo-card">
                 <img src="assets/images/clients/rcb.png?v=2" alt="Royal Challengers Bengaluru" class="client-logo-img" width="360" height="220" decoding="async">
+              </div>
+              <div class="client-logo-card">
+                <img src="assets/images/clients/csk.png?v=2" alt="Chennai Super Kings" class="client-logo-img" width="360" height="220" decoding="async">
               </div>
               <div class="client-logo-card">
                 <img src="assets/images/clients/srh.png?v=2" alt="SunRisers Hyderabad" class="client-logo-img" width="360" height="220" decoding="async">
               </div>
               <div class="client-logo-card">
                 <img src="assets/images/clients/indian-railways.png?v=2" alt="Indian Railways" class="client-logo-img" width="360" height="220" decoding="async">
+              </div>
+              <div class="client-logo-card">
+                <img src="assets/images/clients/fei.png?v=2" alt="FEI Fédération Équestre Internationale" class="client-logo-img" width="360" height="220" decoding="async">
               </div>
               <div class="client-logo-card">
                 <img src="assets/images/clients/iscl.png?v=2" alt="ISCL Indian Softball Cricket League" class="client-logo-img" width="360" height="220" decoding="async">
@@ -371,6 +409,18 @@
               </div>
               <div class="client-logo-card">
                 <img src="assets/images/clients/dvs-advisory.png?v=2" alt="DVS Advisory Group" class="client-logo-img" width="360" height="220" decoding="async">
+              </div>
+              <div class="client-logo-card">
+                <img src="assets/images/clients/guru-jana.png?v=2" alt="Guru and Jana Chartered Accountants" class="client-logo-img" width="360" height="220" decoding="async">
+              </div>
+              <div class="client-logo-card">
+                <img src="assets/images/clients/fresh-start-films.png?v=2" alt="Fresh Start Films" class="client-logo-img" width="360" height="220" decoding="async">
+              </div>
+              <div class="client-logo-card">
+                <img src="assets/images/clients/the-engineers-pick.png?v=2" alt="The Engineer's Pick" class="client-logo-img" width="360" height="220" decoding="async">
+              </div>
+              <div class="client-logo-card">
+                <img src="assets/images/clients/jnec.png?v=2" alt="JNEC" class="client-logo-img" width="360" height="220" decoding="async">
               </div>
               <div class="client-logo-card">
                 <img src="assets/images/clients/surge-stable.png?v=2" alt="Surge Stable" class="client-logo-img" width="360" height="220" decoding="async">
@@ -386,10 +436,16 @@
                 <img src="assets/images/clients/rcb.png?v=2" alt="" class="client-logo-img" width="360" height="220" decoding="async">
               </div>
               <div class="client-logo-card">
+                <img src="assets/images/clients/csk.png?v=2" alt="" class="client-logo-img" width="360" height="220" decoding="async">
+              </div>
+              <div class="client-logo-card">
                 <img src="assets/images/clients/srh.png?v=2" alt="" class="client-logo-img" width="360" height="220" decoding="async">
               </div>
               <div class="client-logo-card">
                 <img src="assets/images/clients/indian-railways.png?v=2" alt="" class="client-logo-img" width="360" height="220" decoding="async">
+              </div>
+              <div class="client-logo-card">
+                <img src="assets/images/clients/fei.png?v=2" alt="" class="client-logo-img" width="360" height="220" decoding="async">
               </div>
               <div class="client-logo-card">
                 <img src="assets/images/clients/iscl.png?v=2" alt="" class="client-logo-img" width="360" height="220" decoding="async">
@@ -402,6 +458,18 @@
               </div>
               <div class="client-logo-card">
                 <img src="assets/images/clients/dvs-advisory.png?v=2" alt="" class="client-logo-img" width="360" height="220" decoding="async">
+              </div>
+              <div class="client-logo-card">
+                <img src="assets/images/clients/guru-jana.png?v=2" alt="" class="client-logo-img" width="360" height="220" decoding="async">
+              </div>
+              <div class="client-logo-card">
+                <img src="assets/images/clients/fresh-start-films.png?v=2" alt="" class="client-logo-img" width="360" height="220" decoding="async">
+              </div>
+              <div class="client-logo-card">
+                <img src="assets/images/clients/the-engineers-pick.png?v=2" alt="" class="client-logo-img" width="360" height="220" decoding="async">
+              </div>
+              <div class="client-logo-card">
+                <img src="assets/images/clients/jnec.png?v=2" alt="" class="client-logo-img" width="360" height="220" decoding="async">
               </div>
               <div class="client-logo-card">
                 <img src="assets/images/clients/surge-stable.png?v=2" alt="" class="client-logo-img" width="360" height="220" decoding="async">
@@ -1132,6 +1200,6 @@
   <script src="assets/js/gsap.min.js"></script>
   <script src="assets/js/ScrollTrigger.min.js"></script>
   <script src="assets/js/main.js?v=4"></script>
-  <script src="assets/js/animations.js"></script>
+  <script src="assets/js/animations.js?v=2"></script>
 </body>
 </html>
