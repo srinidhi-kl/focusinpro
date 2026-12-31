@@ -196,8 +196,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   window.showThankYouModal = openThankYouModal;
 
-  // Lead email delivery endpoint (same-origin Hostinger PHP handler -> Keerthi@Focusinpro.com)
-  const LEAD_EMAIL = 'Keerthi@Focusinpro.com';
+  // Lead email delivery endpoint (same-origin Hostinger PHP handler -> mr.nidhikl@gmail.com for testing)
+  const LEAD_EMAIL = 'mr.nidhikl@gmail.com';
   const LEAD_ENDPOINT = 'send-lead.php';
 
   function clearFormError(form) {
@@ -306,7 +306,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // Intercept lead forms across the website and forward to Keerthi@Focusinpro.com
+  // Intercept lead forms across the website and forward via send-lead.php (mr.nidhikl@gmail.com for testing)
   if (quotePopupForm) {
     quotePopupForm.addEventListener('submit', (e) => {
       e.preventDefault();

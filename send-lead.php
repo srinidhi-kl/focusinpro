@@ -2,12 +2,12 @@
 /**
  * Focusin Production — Lead & Quote Form Mail Handler (Hostinger PHP)
  * Receives POST requests from #contactPageForm and #popupQuoteForm
- * and delivers formatted leads to Keerthi@Focusinpro.com.
+ * and delivers formatted leads to mr.nidhikl@gmail.com (temporary test recipient).
  */
 
 declare(strict_types=1);
 
-$RECIPIENT_EMAIL = 'Keerthi@Focusinpro.com';
+$RECIPIENT_EMAIL = 'mr.nidhikl@gmail.com';
 $FROM_EMAIL      = 'no-reply@focusinpro.com';
 $FROM_NAME       = 'Focusin Production Website';
 
