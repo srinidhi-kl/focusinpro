@@ -212,8 +212,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // =========================================================================
   // 5. BROADCAST ENTRY LOADING ANIMATION
-  //    Home Page (data-has-intro-video="true"): FiP Logo -> Horizontal Video -> Home
-  //    All Other Pages: Quick FiP Logo Preloader Only
+  //    First Home Page Visit: FiP Logo -> Full Intro Video Auto-Play -> Home
+  //    Repeat Home Visits & All Subpages: Quick FiP Logo Preloader Only
   // =========================================================================
   const siteEntryLoader = document.querySelector('#siteEntryLoader');
   const loaderFillBar = document.querySelector('#loaderFillBar');
@@ -223,12 +223,21 @@ document.addEventListener('DOMContentLoaded', () => {
   if (siteEntryLoader) {
     document.body.style.overflow = 'hidden';
 
+    const INTRO_STORAGE_KEY = 'fip_intro_played';
     const hasIntroVideo = siteEntryLoader.getAttribute('data-has-intro-video') === 'true';
     const introStage = document.querySelector('#introVideoStage');
     const introVideo = document.querySelector('#introPreloaderVideo');
     const introFrame = document.querySelector('.intro-video-frame');
     const introSkipBtn = document.querySelector('#introSkipBtn');
+    const introSoundBtn = document.querySelector('#introSoundBtn');
     const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    let introAlreadyPlayed = false;
+    try {
+      introAlreadyPlayed = sessionStorage.getItem(INTRO_STORAGE_KEY) === '1';
+    } catch (e) {}
+
+    const shouldPlayIntro = hasIntroVideo && !!introStage && !!introVideo && !prefersReducedMotion && !introAlreadyPlayed;
 
     let loaderFinished = false;
     let videoStageStarted = false;
@@ -272,6 +281,11 @@ document.addEventListener('DOMContentLoaded', () => {
       if (videoStageStarted || loaderFinished) return;
       videoStageStarted = true;
 
+      // Mark intro played for this browser session so navigating back to Home / subpages never replays it
+      try {
+        sessionStorage.setItem(INTRO_STORAGE_KEY, '1');
+      } catch (e) {}
+
       if (loaderContent) {
         gsap.to(loaderContent, {
           scale: 0.95,
@@ -295,7 +309,6 @@ document.addEventListener('DOMContentLoaded', () => {
         fallbackTriggered = true;
         if (maxVideoTimer) clearTimeout(maxVideoTimer);
         if (introFrame) introFrame.classList.add('use-fallback');
-        // Play animated horizontal cinema reel for ~2.6s, then open Home Page
         fallbackTimer = setTimeout(exitLoaderCurtain, 2600);
       }
 
@@ -303,10 +316,19 @@ document.addEventListener('DOMContentLoaded', () => {
         introSkipBtn.addEventListener('click', exitLoaderCurtain, { once: true });
       }
 
-      // Open Home Page once the horizontal intro video finishes playing
+      if (introSoundBtn) {
+        introSoundBtn.addEventListener('click', () => {
+          introVideo.muted = !introVideo.muted;
+          introSoundBtn.setAttribute('aria-pressed', String(!introVideo.muted));
+          introSoundBtn.setAttribute('aria-label', introVideo.muted ? 'Unmute intro video' : 'Mute intro video');
+          introSoundBtn.textContent = introVideo.muted ? '🔇 Unmute' : '🔊 Sound On';
+        });
+      }
+
+      // Open Home Page automatically when the full intro video finishes
       introVideo.addEventListener('ended', exitLoaderCurtain, { once: true });
 
-      // Handle missing/unplayable video cleanly (source error fires on <source>, video error on <video>)
+      // Handle missing/unplayable video gracefully
       introVideo.addEventListener('error', triggerFallbackReel, { once: true });
       introVideo.querySelectorAll('source').forEach((src) => {
         src.addEventListener('error', triggerFallbackReel, { once: true });
@@ -319,25 +341,28 @@ document.addEventListener('DOMContentLoaded', () => {
           if (fallbackTimer) clearTimeout(fallbackTimer);
           if (introFrame) introFrame.classList.remove('use-fallback');
         }
-        // Cap intro video at 8s max so homepage always opens promptly
-        maxVideoTimer = setTimeout(exitLoaderCurtain, 8000);
+        // Generous safety cap based on real duration (duration + 10s, minimum 65s)
+        const durMs = Number.isFinite(introVideo.duration) && introVideo.duration > 0
+          ? Math.ceil(introVideo.duration * 1000) + 10000
+          : 65000;
+        maxVideoTimer = setTimeout(exitLoaderCurtain, durMs);
       }, { once: true });
 
-      // If <source> already failed before Stage 2 (networkState 3 = NETWORK_NO_SOURCE), switch immediately
       if (introVideo.error || introVideo.networkState === 3) {
         triggerFallbackReel();
         return;
       }
 
-      // If real video hasn't started playing within 650ms, start smooth horizontal reel fallback
+      // Allow up to 4s on slower connections for real MP4 buffering before falling back
       startCheckTimer = setTimeout(() => {
         if (!loaderFinished && !videoPlaying && introVideo.readyState < 2) {
           triggerFallbackReel();
         }
-      }, 650);
+      }, 4000);
 
       // Auto-play muted inline video
       try {
+        introVideo.muted = true;
         const playPromise = introVideo.play();
         if (playPromise && typeof playPromise.catch === 'function') {
           playPromise.catch(triggerFallbackReel);
@@ -348,7 +373,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // Stage 1: Always show FiP Logo Preloader first
-    const logoDuration = hasIntroVideo ? 1.1 : 0.85;
+    const logoDuration = shouldPlayIntro ? 1.1 : 0.85;
     const loadCounter = { val: 0 };
     gsap.to(loadCounter, {
       val: 100,
@@ -360,7 +385,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (loaderReadoutPct) loaderReadoutPct.textContent = `${p < 10 ? '0' + p : p}%`;
       },
       onComplete: () => {
-        if (hasIntroVideo && introStage && introVideo && !prefersReducedMotion) {
+        if (shouldPlayIntro) {
           startVideoStage();
         } else {
           const exitTl = gsap.timeline({ onComplete: finishPreloader });
@@ -382,8 +407,8 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
 
-    // Safety fallback timeout (guarantees page always opens)
-    setTimeout(finishPreloader, hasIntroVideo ? 12000 : 1400);
+    // Safety fallback timeout (only short when video is skipped)
+    setTimeout(finishPreloader, shouldPlayIntro ? 70000 : 1400);
   } else {
     initHeroEntrance();
   }

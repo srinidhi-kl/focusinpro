@@ -2696,11 +2696,18 @@ button[type="submit"]:disabled {
   100% { transform: scaleX(1); }
 }
 
-.intro-skip-btn {
+.intro-controls-bar {
   position: absolute;
   right: clamp(16px, 3vw, 32px);
   bottom: clamp(16px, 3vw, 28px);
   z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.intro-skip-btn {
   padding: 10px 18px;
   border-radius: 999px;
   background: rgba(12, 12, 18, 0.82);
